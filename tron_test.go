@@ -11,7 +11,7 @@ import (
 	"github.com/btcsuite/btcd/btcec/v2"
 	"github.com/stretchr/testify/require"
 
-	"github.com/okx/go-wallet-sdk/coins/tron/token"
+	"github.com/Pdayburt/tron/token"
 	"github.com/okx/go-wallet-sdk/util/abi"
 )
 
