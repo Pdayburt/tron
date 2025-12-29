@@ -9,7 +9,8 @@ import (
 	"github.com/btcsuite/btcd/btcec/v2"
 	"golang.org/x/crypto/sha3"
 
-	"github.com/Pdayburt/tron/pb"
+	"github.com/blocktree/tron-adapter/tron/grpc-gateway/core"
+
 	"github.com/Pdayburt/tron/token"
 	"github.com/btcsuite/btcd/btcec/v2/ecdsa"
 	"github.com/golang/protobuf/proto"
@@ -63,12 +64,12 @@ func GetNetWork() []byte {
 	return []byte{0x41}
 }
 
-func ParseTxStr(txStr string) (pb.Transaction, error) {
+func ParseTxStr(txStr string) (core.Transaction, error) {
 	bytes, err := hex.DecodeString(txStr)
-	var trans pb.Transaction
+	var trans core.Transaction
 	err = proto.Unmarshal(bytes, &trans)
 	if err != nil {
-		return pb.Transaction{}, err
+		return core.Transaction{}, err
 	}
 	return trans, nil
 }
@@ -140,13 +141,13 @@ func NewTransfer(fromAddress string, toAddress string, amount int64, refBlockByt
 	if err != nil {
 		return "", err
 	}
-	transferContract := &pb.TransferContract{OwnerAddress: owner, ToAddress: to, Amount: amount}
+	transferContract := &core.TransferContract{OwnerAddress: owner, ToAddress: to, Amount: amount}
 	param, err := ptypes.MarshalAny(transferContract)
 	if err != nil {
 		return "", err
 	}
-	contract := &pb.Transaction_Contract{Type: pb.Transaction_Contract_TransferContract, Parameter: param}
-	raw := new(pb.TransactionRaw)
+	contract := &core.Transaction_Contract{Type: core.Transaction_Contract_TransferContract, Parameter: param}
+	raw := new(core.TransactionRaw)
 	refBytes, err := hex.DecodeString(refBlockBytes)
 	if err != nil {
 		return "", err
@@ -159,8 +160,8 @@ func NewTransfer(fromAddress string, toAddress string, amount int64, refBlockByt
 	raw.RefBlockHash = refHash
 	raw.Expiration = expiration
 	raw.Timestamp = timestamp
-	raw.Contract = []*pb.Transaction_Contract{contract}
-	trans := pb.Transaction{RawData: raw}
+	raw.Contract = []*core.Transaction_Contract{contract}
+	trans := core.Transaction{RawData: raw}
 	data, err := proto.Marshal(&trans)
 	if err != nil {
 		return "", err
@@ -170,7 +171,7 @@ func NewTransfer(fromAddress string, toAddress string, amount int64, refBlockByt
 
 // create a TRC20 transfer transaction
 func NewTRC20TokenTransfer(fromAddress string, toAddress string, contractAddress string, amount *big.Int, feeLimit int64, refBlockBytes string, refBlockHash string, expiration int64, timestamp int64) (string, error) {
-	raw := new(pb.TransactionRaw)
+	raw := new(core.TransactionRaw)
 	refBytes, err := hex.DecodeString(refBlockBytes)
 	if err != nil {
 		return "", err
@@ -200,17 +201,17 @@ func NewTRC20TokenTransfer(fromAddress string, toAddress string, contractAddress
 	if err != nil {
 		return "", err
 	}
-	transferContract := &pb.TriggerSmartContract{OwnerAddress: fromAddressHash, ContractAddress: contractAddressHash, CallValue: 0, CallTokenValue: 0, Data: input}
+	transferContract := &core.TriggerSmartContract{OwnerAddress: fromAddressHash, ContractAddress: contractAddressHash, CallValue: 0, CallTokenValue: 0, Data: input}
 	param, err := ptypes.MarshalAny(transferContract)
 	if err != nil {
 		return "", err
 	}
 
-	contract := &pb.Transaction_Contract{Type: pb.Transaction_Contract_TriggerSmartContract, Parameter: param}
+	contract := &core.Transaction_Contract{Type: core.Transaction_Contract_TriggerSmartContract, Parameter: param}
 	raw.FeeLimit = feeLimit
 
-	raw.Contract = []*pb.Transaction_Contract{contract}
-	trans := pb.Transaction{RawData: raw}
+	raw.Contract = []*core.Transaction_Contract{contract}
+	trans := core.Transaction{RawData: raw}
 	data, err := proto.Marshal(&trans)
 	if err != nil {
 		return "", err
