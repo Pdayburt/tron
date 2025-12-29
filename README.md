@@ -8,7 +8,7 @@ Tron SDK is used to interact with the Tron blockchain, it contains various funct
 To obtain the latest version, simply require the project using :
 
 ```shell
-go get -u github.com/okx/go-wallet-sdk/coins/tron
+go get -u github.com/Pdayburt/tron
 ```
 
 ## Usage
